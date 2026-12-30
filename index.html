@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17233b">
+<title>Chord Compass</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+<script src="version.js"></script>
+</head>
+<body>
+<header id="app-header">
+  <div class="title-row">
+    <h1>Chord Compass</h1>
+    <span id="version" class="version"></span>
+  </div>
+  <div class="key-row">
+    <button id="key-down" class="key-step" type="button" aria-label="半音下げる">♭</button>
+    <label class="key-select-label">
+      <span class="sr-only">キー</span>
+      <select id="key-select"></select>
+    </label>
+    <button id="key-up" class="key-step" type="button" aria-label="半音上げる">♯</button>
+    <div class="mode-toggle" role="group" aria-label="調性">
+      <button id="mode-major" type="button">メジャー</button>
+      <button id="mode-minor" type="button">マイナー</button>
+    </div>
+  </div>
+  <div id="progression" class="progression" aria-live="polite"></div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <div class="tabs" role="tablist" aria-label="候補の種類">
+    <button id="tab-theory" type="button" role="tab">理論候補</button>
+    <button id="tab-mood" type="button" role="tab">雰囲気候補</button>
+  </div>
+  <div id="mood-categories" class="mood-categories" hidden></div>
+  <div id="candidates" class="candidates"></div>
+  <p class="hint">候補をタップすると試聴して仮置きします。「追加」で確定します。</p>
+</main>
+
+<footer id="action-bar">
+  <button id="play" type="button" class="action primary">▶ 再生</button>
+  <button id="confirm" type="button" class="action accent">追加</button>
+  <button id="undo" type="button" class="action">ひとつ戻す</button>
+  <button id="clear" type="button" class="action danger">全消去</button>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
