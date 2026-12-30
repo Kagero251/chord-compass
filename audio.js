@@ -1,6 +1,37 @@
 // audio.js — MIDI ノート列を受けて鳴らすだけの簡易音源。
 // Web Audio の合成音 (ピアノサンプルは後回し)。
 // AudioContext はユーザー操作の中で生成・再開する (iOS 対策)。
+// 消音モード中でも鳴らす (2026-12-30 マスター希望):
+//   1. navigator.audioSession.type = 'playback' (対応 Safari)
+//   2. 未対応環境では無音WAVを <audio> でループ再生し、
+//      オーディオセッションを再生用に寄せる (旧来の回避策)
+
+// 0.5秒の無音WAV (8kHz/8bit/mono) を data URI で組み立てる
+function silentWavDataUri() {
+  const sampleRate = 8000;
+  const samples = sampleRate / 2;
+  const bytes = new Uint8Array(44 + samples);
+  const view = new DataView(bytes.buffer);
+  const writeAscii = (offset, text) => {
+    for (let i = 0; i < text.length; i++) bytes[offset + i] = text.charCodeAt(i);
+  };
+  writeAscii(0, 'RIFF');
+  view.setUint32(4, 36 + samples, true);
+  writeAscii(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true); // fmt チャンク長
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate, true); // byte rate
+  view.setUint16(32, 1, true); // block align
+  view.setUint16(34, 8, true); // bits per sample
+  writeAscii(36, 'data');
+  view.setUint32(40, samples, true);
+  bytes.fill(128, 44); // 8bit PCM の無音は 128
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return 'data:audio/wav;base64,' + btoa(binary);
+}
 
 export function createPlayer() {
   let ctx = null;
@@ -8,11 +39,29 @@ export function createPlayer() {
   let activeNodes = [];
   let timers = [];
   let playing = false;
+  let silentAudio = null;
+
+  // 消音モードでも鳴るよう、再生用セッションへ寄せる
+  function claimPlaybackSession() {
+    try {
+      if (navigator.audioSession) {
+        navigator.audioSession.type = 'playback';
+        return;
+      }
+    } catch { /* 未対応なら下の回避策へ */ }
+    if (!silentAudio) {
+      silentAudio = new Audio(silentWavDataUri());
+      silentAudio.loop = true;
+      silentAudio.setAttribute('playsinline', '');
+    }
+    if (silentAudio.paused) silentAudio.play().catch(() => { /* 次の操作で再試行 */ });
+  }
 
   function ensureContext() {
     if (typeof window === 'undefined') return null;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
+    claimPlaybackSession();
     if (!ctx) {
       ctx = new AC();
       master = ctx.createGain();
