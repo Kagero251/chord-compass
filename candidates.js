@@ -4,7 +4,7 @@
 // 数値は内部評価にだけ使い、表示は「自然 / 少し意外」のグループと理由文にする。
 
 import {
-  chord, pitch, pitchClass, degreeOf, degreeLabel, chordFunction,
+  chord, pitch, pitchClass, degreeOf, degreeLabel, chordFunction, functionLabel,
   diatonicChords, harmonicMinorChords, secondaryDominantTarget, isBorrowed,
   chordPitchClasses, sameChord, keyFromPc, keyPc, LETTERS, scalePitch,
 } from './theory.js';
@@ -189,16 +189,22 @@ function evaluateTheory(key, progression, entry) {
   return { score, reasons };
 }
 
-function toCandidate(key, entry, score, reasons, group) {
+function toCandidate(key, entry, score, reasons, group, { withFunction = false } = {}) {
   const uniqueReasons = [...new Set(reasons)].filter(Boolean);
+  // 理論候補では機能 (トニック/サブドミナント/ドミナントと各代理) を先頭に置く
+  const label = withFunction ? functionLabel(key, entry.chord, entry.origin) : null;
+  const displayReasons = uniqueReasons.filter((r) =>
+    r !== label && !(label && r === 'ダイアトニックコード') &&
+    !(label === 'セカンダリードミナント' && r.startsWith('セカンダリードミナント')));
   return {
     chord: entry.chord,
     degreeLabel: degreeLabel(key, entry.chord),
+    functionLabel: label,
     origin: entry.origin,
     group,
     score,
     reasons: uniqueReasons,
-    reasonText: uniqueReasons.slice(0, 2).join('・') || '候補コード',
+    reasonText: [label, ...displayReasons].filter(Boolean).slice(0, 2).join('・') || '候補コード',
   };
 }
 
@@ -219,7 +225,8 @@ export function theoryCandidates(key, progression, { limit = 12 } = {}) {
   // 閾値は相対値 (最高点との差) で決め、単一の正解を固定しない。
   const top = evaluated.length ? evaluated[0].score : 0;
   return evaluated.slice(0, limit).map(({ entry, score, reasons }) =>
-    toCandidate(key, entry, score, reasons, score >= top - 4 ? '自然' : '少し意外'));
+    toCandidate(key, entry, score, reasons, score >= top - 4 ? '自然' : '少し意外',
+      { withFunction: true }));
 }
 
 // ---- 雰囲気候補 ----

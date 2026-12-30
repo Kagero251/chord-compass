@@ -110,3 +110,26 @@ test('候補生成は決定的 (同じ入力で同じ並び)', () => {
   const b = chordNames(theoryCandidates(C, prog('C', 'Am')));
   assert.deepEqual(a, b);
 });
+
+test('理論候補の説明に機能 (トニック/サブドミナント/ドミナントと代理) が入る', () => {
+  const list = theoryCandidates(C, prog('C'), { limit: 30 });
+  const byName = new Map(list.map((c) => [formatChord(c.chord), c]));
+  assert.equal(byName.get('Am').functionLabel, 'トニック代理');
+  assert.equal(byName.get('F').functionLabel, 'サブドミナント');
+  assert.equal(byName.get('G').functionLabel, 'ドミナント');
+  assert.equal(byName.get('Dm').functionLabel, 'サブドミナント代理');
+  assert.equal(byName.get('Bdim').functionLabel, 'ドミナント代理');
+  assert.equal(byName.get('D7').functionLabel, 'セカンダリードミナント');
+  assert.ok(list.every((c) => c.reasonText.startsWith(c.functionLabel)),
+    '理由文の先頭が機能表示');
+  // 雰囲気候補には付けない
+  assert.ok(moodCandidates(C, prog('C'), '明るい')
+    .every((c) => c.functionLabel === null));
+
+  const minor = theoryCandidates(Am, prog('Am'), { limit: 30 });
+  const minorByName = new Map(minor.map((c) => [formatChord(c.chord), c]));
+  assert.equal(minorByName.get('E7').functionLabel, 'ドミナント');
+  assert.equal(minorByName.get('G♯dim').functionLabel, 'ドミナント代理');
+  assert.equal(minorByName.get('F').functionLabel, 'サブドミナント代理');
+  assert.equal(minorByName.get('Dm').functionLabel, 'サブドミナント');
+});

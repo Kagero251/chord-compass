@@ -286,6 +286,27 @@ export function chordFunction(key, c) {
   return FUNCTIONS[key.mode][degreeOf(key, c).degree];
 }
 
+// 機能の表示名 (2026-12-30 マスター希望: 理論候補の説明に明記する)。
+// 主な三和音はそのまま、代理は「代理」付きで示す。
+// セカンダリードミナントは度数上の機能とずれるため、呼び出し側で
+// origin を渡して「セカンダリードミナント」と表示する。
+const FUNCTION_LABELS = {
+  major: {
+    1: 'トニック', 2: 'サブドミナント代理', 3: 'トニック代理',
+    4: 'サブドミナント', 5: 'ドミナント', 6: 'トニック代理',
+    7: 'ドミナント代理',
+  },
+  minor: {
+    1: 'トニック', 2: 'サブドミナント代理', 3: 'トニック代理',
+    4: 'サブドミナント', 5: 'ドミナント', 6: 'サブドミナント代理',
+    7: 'ドミナント代理',
+  },
+};
+export function functionLabel(key, c, origin) {
+  if (origin === 'secondary-dominant') return 'セカンダリードミナント';
+  return FUNCTION_LABELS[key.mode][degreeOf(key, c).degree];
+}
+
 // ---- 移調 ----
 // 度数 (文字ステップと音階からのずれ) を保って別のキーへ移す。
 // 度数は不変で、綴りは移調先の音階に従う。
