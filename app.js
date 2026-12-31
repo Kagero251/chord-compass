@@ -172,7 +172,14 @@ function renderCandidates() {
   }
 
   els.candidates.innerHTML = '';
-  for (const candidate of currentCandidates()) {
+  const candidates = currentCandidates();
+  if (candidates.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'cand-empty';
+    empty.textContent = 'この進行では候補が見つからなかったよ。別の雰囲気を試してね';
+    els.candidates.append(empty);
+  }
+  for (const candidate of candidates) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'candidate' +

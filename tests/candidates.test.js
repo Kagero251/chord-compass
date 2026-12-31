@@ -133,3 +133,18 @@ test('理論候補の説明に機能 (トニック/サブドミナント/ドミ�
   assert.equal(minorByName.get('F').functionLabel, 'サブドミナント代理');
   assert.equal(minorByName.get('Dm').functionLabel, 'サブドミナント');
 });
+
+test('借用和音と自然短音階Ⅶの機能表示 (GPTレビュー 2026-12-31)', () => {
+  const list = theoryCandidates(C, prog('C'), { limit: 40 });
+  const byName = new Map(list.map((c) => [formatChord(c.chord), c]));
+  // ♭Ⅵ・♭Ⅶにダイアトニックの機能名を流用しない
+  assert.equal(byName.get('A♭').functionLabel, '借用和音');
+  assert.equal(byName.get('B♭').functionLabel, '借用和音');
+  assert.ok(byName.get('A♭').reasonText.includes('平行調からの借用和音'));
+
+  const minor = theoryCandidates(Am, prog('Am'), { limit: 40 });
+  const minorByName = new Map(minor.map((c) => [formatChord(c.chord), c]));
+  // 自然短音階のⅦはサブトニック、和声短音階の♯Ⅶdimはドミナント代理
+  assert.equal(minorByName.get('G').functionLabel, 'サブトニック');
+  assert.equal(minorByName.get('G♯dim').functionLabel, 'ドミナント代理');
+});

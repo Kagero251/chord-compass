@@ -386,3 +386,11 @@ footer#action-bar {
 @media (min-width: 700px) {
   .candidates { grid-template-columns: 1fr 1fr 1fr; }
 }
+
+.cand-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 16px 12px;
+  text-align: center;
+  opacity: 0.75;
+}

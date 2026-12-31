@@ -283,7 +283,14 @@ const FUNCTIONS = {
   minor: { 1: 'T', 2: 'S', 3: 'T', 4: 'S', 5: 'D', 6: 'S', 7: 'D' },
 };
 export function chordFunction(key, c) {
-  return FUNCTIONS[key.mode][degreeOf(key, c).degree];
+  const { degree, alteration } = degreeOf(key, c);
+  // 自然短音階のⅦは導音ではなくサブトニック。常にドミナント扱いにしない
+  // (GPTレビュー 2026-12-31)。内部評価では 'X' として区別する。
+  if (key.mode === 'minor' && degree === 7 && alteration === 0) return 'X';
+  // 借用和音は度数番号の機能をそのまま当てはめない。
+  // プレドミナント寄りに働くことが多いため内部評価では S 寄りに置く。
+  if (isBorrowed(key, c)) return 'S';
+  return FUNCTIONS[key.mode][degree];
 }
 
 // 機能の表示名 (2026-12-30 マスター希望: 理論候補の説明に明記する)。
@@ -304,7 +311,12 @@ const FUNCTION_LABELS = {
 };
 export function functionLabel(key, c, origin) {
   if (origin === 'secondary-dominant') return 'セカンダリードミナント';
-  return FUNCTION_LABELS[key.mode][degreeOf(key, c).degree];
+  // 借用和音にダイアトニックの機能名を流用しない (GPTレビュー 2026-12-31)
+  if (origin === 'borrowed' || isBorrowed(key, c)) return '借用和音';
+  const { degree, alteration } = degreeOf(key, c);
+  // 自然短音階のⅦはサブトニック。♯Ⅶdim (和声短音階) はドミナント代理
+  if (key.mode === 'minor' && degree === 7 && alteration === 0) return 'サブトニック';
+  return FUNCTION_LABELS[key.mode][degree];
 }
 
 // ---- 移調 ----

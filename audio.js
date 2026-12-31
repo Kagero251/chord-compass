@@ -145,11 +145,16 @@ export function createPlayer() {
       scheduleChord(notes, startAt + i * chordDuration, chordDuration * 1.15);
       timers.push(setTimeout(() => { if (playing) onChord?.(i); }, i * chordDuration * 1000));
     });
+    // 終了は最後のコードの発音終了に合わせる (GPTレビュー 2026-12-31)。
+    // 最後のコードは (コード数-1) 回分の間隔の後に鳴り始め、
+    // chordDuration × 1.15 の長さで鳴る。
+    const totalDuration =
+      (midiChords.length - 1) * chordDuration + chordDuration * 1.15;
     timers.push(setTimeout(() => {
       playing = false;
       activeNodes = [];
       onEnd?.();
-    }, midiChords.length * chordDuration * 1000));
+    }, totalDuration * 1000));
     return true;
   }
 

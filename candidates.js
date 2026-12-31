@@ -86,9 +86,12 @@ export function moodPool(key) {
 
 const FUNCTION_FLOW = {
   // from -> to の自然さ (初期ヒューリスティック)
-  T: { T: 1, S: 3, D: 3 },
-  S: { T: 3, S: 0, D: 4 },
-  D: { T: 5, S: -2, D: 0 },
+  // X = サブトニック (自然短音階のⅦ)。主和音へ戻る流れは自然だが
+  // ドミナントほど強い解決ではない、という置き方。
+  T: { T: 1, S: 3, D: 3, X: 1 },
+  S: { T: 3, S: 0, D: 4, X: 1 },
+  D: { T: 5, S: -2, D: 0, X: -1 },
+  X: { T: 3, S: 1, D: 2, X: 0 },
 };
 
 function evaluateTheory(key, progression, entry) {
